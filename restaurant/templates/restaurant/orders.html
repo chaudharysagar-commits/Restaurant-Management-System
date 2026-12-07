@@ -1,0 +1,79 @@
+{% extends 'restaurant/base.html' %}
+
+{% block title %}Create Order{% endblock %}
+
+{% block content %}
+  <h1>Place New Order</h1>
+
+  {% if error %}
+    <div class="error-box">{{ error }}</div>
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="grid-2">
+      <div class="field">
+        <label for="customer_name">Customer Name</label>
+        <input type="text" id="customer_name" name="customer_name" value="Walk-in Customer" />
+      </div>
+      <div class="field">
+        <label for="order_type">Order Type</label>
+        <select id="order_type" name="order_type" onchange="toggleTableNumber()">
+          <option value="dine_in">Dine In</option>
+          <option value="takeaway">Takeaway</option>
+        </select>
+      </div>
+    </div>
+    <div class="field" id="table-number-field">
+      <label for="table_number">Table Number</label>
+      <input type="number" id="table_number" name="table_number" min="1" value="" placeholder="Enter table number" required />
+    </div>
+
+    <div class="field">
+      <label for="notes">Order Notes</label>
+      <textarea id="notes" name="notes" rows="3" placeholder="Any notes for kitchen or staff..."></textarea>
+    </div>
+
+    <div class="section order-menu">
+      <h2>Menu</h2>
+      {% for section in menu_sections %}
+        <div class="menu-category">
+          <h3>{{ section.label }}</h3>
+          <div class="menu-items-grid">
+            {% for item in section.items %}
+              <div class="menu-item">
+                <div>
+                  <strong>{{ item.name }}</strong><br />
+                  <span class="muted">£{{ item.price|floatformat:2 }}</span>
+                  {% if item.description %}<br /><small>{{ item.description }}</small>{% endif %}
+                </div>
+                <input type="number" name="quantity_{{ item.pk }}" min="0" value="0" aria-label="Quantity for {{ item.name }}" />
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% empty %}
+        <p class="muted">There are no menu items available right now.</p>
+      {% endfor %}
+    </div>
+
+    <div class="inline-buttons">
+      <button type="submit">Create Order</button>
+      <button type="button" class="secondary" onclick="window.location.href='{% url 'dashboard' %}'">Cancel</button>
+    </div>
+  </form>
+
+  <script>
+    function toggleTableNumber() {
+      const orderType = document.getElementById("order_type");
+      const tableField = document.getElementById("table-number-field");
+      const tableInput = document.getElementById("table_number");
+      const isDineIn = orderType.value === "dine_in";
+      tableField.style.display = isDineIn ? "block" : "none";
+      tableInput.required = isDineIn;
+      if (!isDineIn) tableInput.value = "";
+    }
+
+    toggleTableNumber();
+  </script>
+{% endblock %}
